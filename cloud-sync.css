@@ -1,0 +1,189 @@
+/* Cloud Sync styles matching the planner's glass, white words & single accent look. */
+
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  width: 100%;
+  padding: .42rem .3rem;
+  margin-top: .15rem;
+  border-radius: .95rem;
+  color: var(--mist);
+  font-size: .78rem;
+  transition: background-color .16s ease, color .16s ease;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.sync-pill:hover {
+  background: rgba(255, 255, 255, .08);
+  color: var(--ice);
+}
+.sync-dot {
+  width: .52rem;
+  height: .52rem;
+  border-radius: 50%;
+  flex: none;
+  background: rgba(255, 255, 255, .36);
+  box-shadow: none;
+  transition: background-color .2s ease, box-shadow .2s ease;
+}
+.sync-pill[data-state="synced"] .sync-dot,
+.cloud-status[data-state="synced"] .sync-dot {
+  background: var(--ac);
+  box-shadow: 0 0 .55rem rgba(var(--rgb), .9);
+}
+.sync-pill[data-state="syncing"] .sync-dot,
+.cloud-status[data-state="syncing"] .sync-dot {
+  background: var(--ice);
+  animation: sync-pulse 1s ease-in-out infinite;
+}
+.sync-pill[data-state="offline"] .sync-dot,
+.cloud-status[data-state="offline"] .sync-dot,
+.sync-pill[data-state="pending"] .sync-dot,
+.cloud-status[data-state="pending"] .sync-dot {
+  background: #f5c97b;
+  box-shadow: 0 0 .5rem rgba(245, 201, 123, .65);
+}
+.sync-pill[data-state="error"] .sync-dot,
+.cloud-status[data-state="error"] .sync-dot {
+  background: var(--warn);
+  box-shadow: 0 0 .5rem rgba(255, 179, 173, .65);
+}
+@keyframes sync-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .35; transform: scale(.78); }
+}
+
+/* Mobile floating sync dot sits cleanly out of the way in the bottom rail */
+@media (max-width: 760px) {
+  .sync-pill {
+    position: fixed;
+    top: calc(.75rem + env(safe-area-inset-top, 0px));
+    right: .9rem;
+    z-index: 20;
+    width: auto;
+    margin: 0;
+    padding: .36rem .68rem;
+    border-radius: 999px;
+    background: rgba(6, 9, 14, .68);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: inset 0 0 0 1px var(--hair);
+  }
+}
+
+/* Cloud Sync section inside Settings & modal sheet */
+.cloud-card {
+  grid-column: 1 / -1;
+}
+.cloud-status {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .65rem .9rem;
+  border-radius: .95rem;
+  background: rgba(2, 4, 8, .32);
+  box-shadow: inset 0 0 0 1px var(--hair);
+  font-size: .96rem;
+}
+.cloud-status b {
+  font-weight: 500;
+  color: var(--ice);
+}
+.cloud-status span.dim {
+  margin-left: auto;
+  color: var(--mist);
+  font-size: .88rem;
+  text-align: right;
+}
+.cloud-form {
+  display: flex;
+  flex-direction: column;
+  gap: .7rem;
+}
+.cloud-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .6rem;
+}
+.cloud-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  font-size: .92rem;
+  color: var(--mist);
+}
+.cloud-config-box {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .86rem;
+  min-height: 7.5rem;
+  resize: vertical;
+}
+.cloud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: center;
+}
+.cloud-msg {
+  font-size: .92rem;
+  color: var(--mist);
+}
+.cloud-msg.err {
+  color: var(--warn);
+}
+.cloud-msg.ok {
+  color: var(--ac);
+}
+.cloud-divider {
+  height: 1px;
+  background: var(--hair);
+  margin: .1rem 0;
+}
+.cloud-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: .9rem;
+}
+.cloud-sheet .head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+}
+.cloud-sheet h2 {
+  font-size: 1.35rem;
+  font-weight: 400;
+}
+.cloud-welcome-link {
+  margin-right: auto;
+}
+.cloud-details {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+}
+.cloud-details summary {
+  cursor: pointer;
+  color: var(--mist);
+  font-size: .92rem;
+  user-select: none;
+}
+.cloud-details summary:hover {
+  color: var(--ice);
+}
+
+@media (max-width: 760px) {
+  .cloud-fields {
+    grid-template-columns: 1fr;
+  }
+  .cloud-status {
+    flex-wrap: wrap;
+  }
+  .cloud-status span.dim {
+    margin-left: 0;
+    width: 100%;
+    text-align: left;
+  }
+}

@@ -1,0 +1,8 @@
+# Local helper scripts & docs (not needed on Vercel)
+*.bat
+*.ps1
+SETUP.md
+firestore.rules
+.vercel
+.DS_Store
+Thumbs.db
