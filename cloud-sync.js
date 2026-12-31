@@ -813,9 +813,12 @@
 
   // ---- UI: Rail sync pill ----
   var pillEl = null;
+  function isMobileLayout() {
+    return window.innerWidth <= 760 || document.documentElement.classList.contains('phone');
+  }
   function ensurePill() {
     var rail = document.getElementById('rail');
-    if (!rail) return;
+    if (!rail && !isMobileLayout()) return;
     if (!pillEl) {
       pillEl = h('button.sync-pill', {
         type: 'button',
@@ -825,12 +828,20 @@
         onclick: function () { openCloudSheet(); }
       }, h('i.sync-dot'), h('span', { text: pillText() }));
     }
+    if (isMobileLayout()) {
+      // Attach to body on mobile so position:fixed anchors to the top of the viewport, not the bottom #rail
+      if (pillEl.parentNode !== document.body) {
+        document.body.appendChild(pillEl);
+      }
+      return;
+    }
     var settingsBtn = rail.querySelector('.rail-settings');
     if (pillEl.parentNode !== rail) {
       if (settingsBtn) rail.insertBefore(pillEl, settingsBtn);
       else rail.appendChild(pillEl);
     }
   }
+  window.addEventListener('resize', ensurePill);
 
   function updatePill() {
     ensurePill();
