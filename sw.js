@@ -1,7 +1,7 @@
 /* Service worker for offline PWA support.
  * Caches the app shell and versioned Firebase CDN scripts so the planner opens
  * immediately even without internet. Live Firestore/Auth traffic bypasses cache. */
-const CACHE = 'ambitious-planner-2027-v2';
+const CACHE = 'ambitious-planner-2027-v3';
 const SHELL = [
   './',
   './index.html',
@@ -9,9 +9,12 @@ const SHELL = [
   './icon.svg',
   './cloud-sync.css',
   './photos.css',
+  './hypothetical.css',
   './firebase-config.js',
   './cloud-sync.js',
-  './photos.js'
+  './photos.js',
+  './hypothetical.js',
+  './questions.txt'
 ];
 
 self.addEventListener('install', (event) => {
