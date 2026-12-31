@@ -202,6 +202,16 @@
   var origImport = S.importText.bind(S);
   var origErase = S.erase.bind(S);
 
+  function requestBackgroundSync() {
+    try {
+      if ('serviceWorker' in navigator && 'SyncManager' in window) {
+        navigator.serviceWorker.ready.then(function (reg) {
+          if (reg && reg.sync) return reg.sync.register('planner-sync');
+        }).catch(function () { });
+      }
+    } catch (e) { }
+  }
+
   function captureLocalDiff(prevSnap, nextSnap, opts) {
     var ts = Date.now(), changed = 0;
     Object.keys(nextSnap).forEach(function (id) {
@@ -224,6 +234,7 @@
     if (changed) {
       saveMeta();
       saveOutbox();
+      if (!navigator.onLine) requestBackgroundSync();
       if (user) scheduleFlush(opts && opts.silent ? 750 : 220);
       else updateStatusUI();
     }
@@ -1093,21 +1104,36 @@
     };
   }
 
-  // ---- Connectivity & lifecycle hooks ----
-  window.addEventListener('online', function () {
+  function resumeSyncIfOnline() {
+    if (!navigator.onLine) return;
+    if (!fb || !auth || !db) {
+      initFirebase();
+      return;
+    }
     if (user) {
-      if (pendingCount()) flushOutbox();
-      else startSyncForUser(user);
-    } else updateStatusUI();
-  });
+      if (!initialDone || !unsubSnap) startSyncForUser(user);
+      else if (pendingCount()) flushOutbox();
+    } else {
+      updateStatusUI();
+    }
+  }
+
+  // ---- Connectivity & lifecycle hooks ----
+  window.addEventListener('online', resumeSyncIfOnline);
   window.addEventListener('offline', function () {
+    if (pendingCount()) requestBackgroundSync();
     if (user) setStatus('offline', 'Offline — changes stay saved locally and sync later.');
   });
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && user && pendingCount()) flushOutbox();
+    if (!document.hidden) resumeSyncIfOnline();
   });
+  window.addEventListener('focus', resumeSyncIfOnline);
+  window.addEventListener('pageshow', resumeSyncIfOnline);
   window.addEventListener('beforeunload', function () {
-    if (pendingCount()) saveOutbox();
+    if (pendingCount()) {
+      saveOutbox();
+      requestBackgroundSync();
+    }
   });
 
   // ---- Track sheet close cleanly ----
@@ -1118,8 +1144,17 @@
 
   // ---- Register Service Worker for installable PWA (HTTPS / localhost only) ----
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.addEventListener('message', function (ev) {
+      if (ev && ev.data && ev.data.type === 'BACKGROUND_SYNC') {
+        resumeSyncIfOnline();
+      }
+    });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js').catch(function (e) {
+      navigator.serviceWorker.register('./sw.js').then(function (reg) {
+        if (pendingCount() && reg && reg.sync) {
+          reg.sync.register('planner-sync').catch(function () { });
+        }
+      }).catch(function (e) {
         console.warn('[cloud-sync] SW registration skipped:', e.message);
       });
     });
