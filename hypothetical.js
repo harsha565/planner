@@ -380,6 +380,7 @@
   };
 
   // ---- Boot ----
+  refreshToday();
   loadQuestions();
   if (WP.cloud && WP.cloud.onAuth) {
     WP.cloud.onAuth(function (ctx) {
